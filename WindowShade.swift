@@ -24,10 +24,6 @@ private struct ScreenWindow {
             || (label.isEmpty && frame.width >= 120 && frame.height >= 68)
     }
 
-    func obscures(_ target: ScreenWindow) -> Bool {
-        pid != getpid() && (pid != target.pid || layer > target.layer)
-    }
-
     let name: String
     let title: String
     let frame: CGRect
@@ -3781,9 +3777,9 @@ private final class ShadeApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
                 let target = windows[index]
                 mask.anchorFrame = cocoaFrame(target.frame, primaryHeight: primaryHeight)
-                mask.controlOccluders = windows[..<index]
-                    .filter { $0.obscures(target) }
-                    .map { cocoaFrame($0.frame, primaryHeight: primaryHeight) }
+                // Core Graphics lists windows front to back, including peers of the same app and level.
+                let obstacles = windows[..<index].filter { $0.pid != getpid() }
+                mask.controlOccluders = obstacles.map { cocoaFrame($0.frame, primaryHeight: primaryHeight) }
                 if mask.editing {
                     mask.visibleRects = nil
                     if !mask.panel.isVisible { mask.panel.orderFrontRegardless() }
@@ -3805,7 +3801,7 @@ private final class ShadeApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     mask.tint.pipContent = nil
                 }
                 var exposed = [CGRect(origin: .zero, size: area.size)]
-                for obstacle in windows[..<index] where obstacle.obscures(target) {
+                for obstacle in obstacles {
                     let overlap = area.intersection(obstacle.frame)
                     if overlap.isNull { continue }
                     let local = CGRect(x: overlap.minX - area.minX,
@@ -4663,9 +4659,63 @@ if let flag = CommandLine.arguments.firstIndex(of: "--detect-image"), flag + 1 <
     exit(0)
 }
 
+private extension ShadeApp {
+    func checkWindowOcclusion() {
+        let height = NSScreen.screens.first?.frame.height ?? 0
+        let owner = getpid() + 1
+        func window(_ id: Int, _ pid: pid_t, _ frame: CGRect, layer: Int = 0) -> ScreenWindow {
+            ScreenWindow([
+                kCGWindowNumber as String: id, kCGWindowOwnerPID as String: pid,
+                kCGWindowLayer as String: layer, kCGWindowBounds as String: frame.dictionaryRepresentation
+            ])!
+        }
+        let mask = Mask(target: .window(1), name: "창 겹침 검사")
+        masks.append(mask)
+        defer {
+            timer?.invalidate()
+            mask.panel.orderOut(nil)
+            handles[ObjectIdentifier(mask)]?.hide()
+        }
+        func check(_ stack: [ScreenWindow], _ frame: CGRect, _ visible: CGRect?) {
+            refreshMasks(windows: stack)
+            precondition(mask.panel.isVisible == (visible != nil))
+            if let visible {
+                precondition(mask.panel.frame == cocoaFrame(frame, primaryHeight: height))
+                precondition(mask.visibleRects == [visible])
+            }
+        }
+
+        let initial = CGRect(x: 120, y: 120, width: 320, height: 220)
+        check([window(1, owner, initial)], initial, CGRect(origin: .zero, size: initial.size))
+        let frame = CGRect(x: 160, y: 140, width: 400, height: 240)
+        let target = window(1, owner, frame)
+        let full = CGRect(origin: .zero, size: frame.size)
+        let right = CGRect(x: 360, y: 140, width: 200, height: 240)
+        let left = CGRect(x: 0, y: 0, width: 200, height: 240)
+        let ownPanel = window(3, getpid(), frame)
+        check([ownPanel, target], frame, full)
+        precondition(mask.controlOccluders.isEmpty)
+        check([window(2, owner, right, layer: NSWindow.Level.floating.rawValue), target], frame, left)
+        for pid in [owner, owner + 1] {
+            let front = window(2, pid, right)
+            check([front, target], frame, left)
+            precondition(mask.controlOccluders == [cocoaFrame(right, primaryHeight: height)])
+            check([window(2, pid, frame), target], frame, nil)
+            check([target, front], frame, full)
+            precondition(mask.controlOccluders.isEmpty)
+            mask.customRegion = CGRect(x: 0.25, y: 0.25, width: 0.5, height: 0.5)
+            let region = CGRect(x: 260, y: 200, width: 200, height: 120)
+            check([front, target], region, CGRect(x: 0, y: 0, width: 100, height: 120))
+            check([target], region, CGRect(origin: .zero, size: region.size))
+            mask.customRegion = nil
+        }
+    }
+}
+
 if CommandLine.arguments.contains("--self-test") {
     _ = NSApplication.shared
     NSApp.setActivationPolicy(.accessory)
+    ShadeApp().checkWindowOcclusion()
     let frame = cocoaFrame(CGRect(x: 10, y: 20, width: 100, height: 200), primaryHeight: 900)
     precondition(frame == CGRect(x: 10, y: 680, width: 100, height: 200))
     let sample: [String: Any] = [
@@ -4697,7 +4747,7 @@ if CommandLine.arguments.contains("--self-test") {
     precondition(blend.piPCoverFrame(pip.frame).width == pip.frame.width + 48)
     blend.contentOnly = true
     precondition(!blend.coversPiPOutline)
-    precondition(pip.isChromePiP && pip.isFloating && pip.obscures(ScreenWindow(sample)!))
+    precondition(pip.isChromePiP && pip.isFloating)
     floating[kCGWindowName as String] = "Downloads"
     precondition(ScreenWindow(floating)?.isChromePiP == false)
     floating[kCGWindowName as String] = "Picture in Picture"
