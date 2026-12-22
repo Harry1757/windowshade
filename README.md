@@ -1,13 +1,20 @@
 <p align="center"><img src="assets/icon.png" alt="WindowShade 아이콘" width="88"></p>
 
-<h1 align="center">WindowShade · 창 가리개</h1>
+<h1 align="center">WindowShade</h1>
 
-<p align="center">원하는 영역을 가리고, 뒤에서 화면을 보는 사람이 있는지 확인하세요.</p>
-<p align="center">macOS 14+ · Apple Silicon · Swift / AppKit</p>
+<p align="center"><strong>Mac용 창 가리개</strong><br>
+창에서 가릴 부분을 직접 고르세요.<br>
+창을 옮기면 가리개도 따라갑니다.</p>
+
+<p align="center"><a href="#카메라-반응--실험적-기능">카메라 반응은 실험 기능입니다.</a><br>
+얼굴 방향과 거리로 시선을 추정하므로<br>
+화면을 보는 사람을 놓칠 수 있습니다.</p>
+
+<p align="center">macOS 14+ · Apple Silicon<br>Swift · AppKit</p>
 
 <p align="center">
-  <a href="https://github.com/Harry1757/windowshade/releases/download/v1.3.53/WindowShade.zip"><strong>Mac용 앱 다운로드 (v1.3.53)</strong></a> ·
-  <a href="https://github.com/Harry1757/windowshade/releases/tag/v1.3.53">변경 사항과 파일 해시</a> ·
+  <a href="https://github.com/Harry1757/windowshade/releases/download/v1.3.53/WindowShade.zip"><strong>Mac용 앱 다운로드 (v1.3.53)</strong></a><br>
+  <a href="https://github.com/Harry1757/windowshade/releases/tag/v1.3.53">변경 사항과 해시</a> ·
   <a href="#설치">설치 방법</a> ·
   <a href="#시선-알리미">시선 알리미</a>
 </p>
