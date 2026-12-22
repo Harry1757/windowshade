@@ -6,11 +6,13 @@
 <p align="center">macOS 14+ · Apple Silicon · Swift / AppKit</p>
 
 <p align="center">
-  <a href="https://github.com/Harry1757/windowshade/releases/latest/download/WindowShade.zip"><strong>Mac용 앱 다운로드</strong></a> ·
-  <a href="https://github.com/Harry1757/windowshade/releases/tag/v1.3.51">v1.3.51 변경 사항</a> ·
+  <a href="https://github.com/Harry1757/windowshade/releases/download/v1.3.52/WindowShade.zip"><strong>Mac용 앱 다운로드 (v1.3.52)</strong></a> ·
+  <a href="https://github.com/Harry1757/windowshade/releases/tag/v1.3.52">변경 사항과 파일 해시</a> ·
   <a href="#설치">설치 방법</a> ·
   <a href="#시선-알리미">시선 알리미</a>
 </p>
+
+**v1.3.52**에서 같은 앱의 창이 겹칠 때 뒤쪽 창에 붙인 가리개가 앞 창까지 덮는 문제를 고쳤습니다. 창 전체와 직접 선택한 영역 모두 화면에 드러난 부분만 가립니다.
 
 ![창의 일부에 반투명 가리개와 불투명 가리개를 놓은 컨셉 이미지](assets/hero.png)
 
@@ -45,11 +47,15 @@
 
 ## 설치
 
-1. [최신 릴리스](https://github.com/Harry1757/windowshade/releases/latest)에서 **WindowShade.zip**을 내려받아 압축을 풉니다.
-2. `창 가리개.app`을 **응용 프로그램** 폴더로 옮겨 실행합니다. 앱 창 대신 화면 상단 메뉴 막대에 `◐`가 나타납니다.
-3. 앱은 임시 서명되어 있습니다. macOS가 첫 실행을 막으면 다운로드 출처를 확인하고 [Apple의 앱 열기 안내](https://support.apple.com/ko-kr/102445)를 참고하세요.
+1. [최신 정식 버전의 WindowShade.zip](https://github.com/Harry1757/windowshade/releases/latest/download/WindowShade.zip)을 내려받아 압축을 풉니다.
+2. 기존 앱을 사용 중이라면 메뉴 막대에서 **◐ → 창 가리개 종료**를 선택합니다. 새 `창 가리개.app`을 **응용 프로그램** 폴더로 옮깁니다.
+3. 앱을 실행하면 화면 상단 메뉴 막대에 `◐`가 나타납니다. 시선 알리미와 가리개의 카메라 반응은 앱을 시작할 때 꺼져 있습니다.
 
-> **v1.3.15 이하에서 업데이트할 때** 기존 앱을 종료하고 새 앱으로 교체하세요. 얼굴 비교 모델이 SFace로 바뀌었습니다. 카메라 기능을 쓰려면 `◐ → 카메라 트래킹 → 나로 지정…`에서 본인 얼굴을 한 번 다시 등록하세요.
+> **첫 실행 주의** · v1.3.52는 임시 서명한 앱으로, Developer ID 서명과 Apple 공증을 받지 않았습니다. macOS가 첫 실행을 차단할 수 있습니다. [Apple의 앱 열기 안내](https://support.apple.com/ko-kr/102445)를 참고하세요.
+>
+> 다운로드한 ZIP의 무결성은 터미널에서 `shasum -a 256 ~/Downloads/WindowShade.zip`을 실행해 [해당 릴리스](https://github.com/Harry1757/windowshade/releases/latest)의 SHA-256 값과 비교할 수 있습니다. 값이 다르면 실행하지 마세요.
+
+> **v1.3.15 이하에서 업데이트할 때** 얼굴 비교 모델이 SFace로 바뀌었습니다. 카메라 기능을 쓰려면 `◐ → 카메라 트래킹 → 나로 지정…`에서 본인 얼굴을 한 번 다시 등록하세요.
 
 아이폰 미러링 창을 열면 기본 가리개가 붙습니다. 작은 조절 아이콘을 **클릭**해 불투명도를 조절하세요. `⌘⇧D`로 모든 가리개를 잠시 숨기거나 다시 표시할 수 있습니다.
 
@@ -94,7 +100,7 @@ PiP **창 전체**에 각진 가리개를 쓰면 Chrome 창 밖으로 나온 검
 
 <img src="assets/gaze-preview.png" alt="시선 알리미 설정에서 다섯 방향과 모니터의 왼쪽, 아래쪽, 오른쪽 테두리를 함께 미리 보는 화면" width="720">
 
-위 화면은 v1.3.51의 **설정 미리보기**입니다. 숫자 5와 거리 1.0m는 예시입니다. 카메라를 켜지 않아도 방향 버튼과 **다가오기 재생**으로 효과를 확인할 수 있습니다.
+위 화면은 v1.3.51에서 촬영한 **설정 미리보기**입니다. 숫자 5와 거리 1.0m는 예시입니다. 카메라를 켜지 않아도 방향 버튼과 **다가오기 재생**으로 효과를 확인할 수 있습니다.
 
 메뉴 막대의 **◐ → 시선 알리미**를 켜면 지정한 표시 방식으로 시선 감지를 시작합니다. 작은 알리미는 `👤 0`처럼 인원 수를 표시합니다. 화면 쪽을 향한 것으로 판정된 다른 사람 수를 실시간으로 보여줍니다. 본인 얼굴 등록과 기존 카메라의 반응 거리·민감도 설정을 사용합니다.
 
@@ -222,7 +228,7 @@ plutil -lint 'dist/창 가리개.app/Contents/Info.plist'
 unzip -tq dist/WindowShade.zip
 ```
 
-`--self-test`는 모델 로드, 가리개 배치, 카메라 판정 로직, 시선 알리미 방향과 메뉴를 검사합니다. 실제 카메라 감지와 손 신호는 `open 'dist/창 가리개.app'`으로 앱을 실행한 뒤 **카메라 미리보기…**에서 확인하세요.
+`--self-test`는 모델 로드, 가리개 배치, 같은 앱과 다른 앱의 창 겹침 및 재노출, 카메라 판정 로직, 시선 알리미 방향과 메뉴를 검사합니다. 실제 카메라 감지와 손 신호는 `open 'dist/창 가리개.app'`으로 앱을 실행한 뒤 **카메라 미리보기…**에서 확인하세요.
 
 ## 현재 범위
 
