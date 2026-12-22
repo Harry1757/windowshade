@@ -6,13 +6,13 @@
 <p align="center">macOS 14+ · Apple Silicon · Swift / AppKit</p>
 
 <p align="center">
-  <a href="https://github.com/Harry1757/windowshade/releases/download/v1.3.52/WindowShade.zip"><strong>Mac용 앱 다운로드 (v1.3.52)</strong></a> ·
-  <a href="https://github.com/Harry1757/windowshade/releases/tag/v1.3.52">변경 사항과 파일 해시</a> ·
+  <a href="https://github.com/Harry1757/windowshade/releases/download/v1.3.53/WindowShade.zip"><strong>Mac용 앱 다운로드 (v1.3.53)</strong></a> ·
+  <a href="https://github.com/Harry1757/windowshade/releases/tag/v1.3.53">변경 사항과 파일 해시</a> ·
   <a href="#설치">설치 방법</a> ·
   <a href="#시선-알리미">시선 알리미</a>
 </p>
 
-**v1.3.52**에서 같은 앱의 창이 겹칠 때 뒤쪽 창에 붙인 가리개가 앞 창까지 덮는 문제를 고쳤습니다. 창 전체와 직접 선택한 영역 모두 화면에 드러난 부분만 가립니다.
+**v1.3.53**은 Developer ID로 서명하고 Apple 공증을 받은 배포판입니다. 앱에 공증 티켓을 첨부했습니다. v1.3.52의 창 겹침 수정도 포함합니다.
 
 ![창의 일부에 반투명 가리개와 불투명 가리개를 놓은 컨셉 이미지](assets/hero.png)
 
@@ -37,6 +37,7 @@
 | 기능 | 사용 방식 |
 | --- | --- |
 | 창에 붙는 가리개 | 아이폰 미러링과 Chrome의 화면 속 화면(PiP)에는 자동으로 붙습니다. 다른 앱 창에는 직접 추가할 수 있습니다. |
+| 창 겹침 | 같은 앱의 다른 창이 앞에 오면 뒤쪽 창에서 보이는 부분만 가립니다. 앞 창을 옮기거나 닫으면 다시 드러난 영역을 덮습니다. |
 | 여러 영역 | 같은 창에 가리개를 여러 개 붙이고 위치와 크기를 각각 정합니다. |
 | 가리개별 조절 | 불투명도·색·마우스 주변 밝게·클릭 통과·테두리를 따로 설정합니다. 불투명도를 최대로 올리면 완전히 가려집니다. |
 | 카메라 반응 | 선택한 가리개만 반응합니다. 반응 거리 안에서 다른 사람의 얼굴이 화면 쪽을 향하면 선택한 배경색으로 완전히 가립니다. |
@@ -47,13 +48,31 @@
 
 ## 설치
 
-1. [최신 정식 버전의 WindowShade.zip](https://github.com/Harry1757/windowshade/releases/latest/download/WindowShade.zip)을 내려받아 압축을 풉니다.
+1. [v1.3.53의 WindowShade.zip](https://github.com/Harry1757/windowshade/releases/download/v1.3.53/WindowShade.zip)을 내려받아 압축을 풉니다.
 2. 기존 앱을 사용 중이라면 메뉴 막대에서 **◐ → 창 가리개 종료**를 선택합니다. 새 `창 가리개.app`을 **응용 프로그램** 폴더로 옮깁니다.
 3. 앱을 실행하면 화면 상단 메뉴 막대에 `◐`가 나타납니다. 시선 알리미와 가리개의 카메라 반응은 앱을 시작할 때 꺼져 있습니다.
 
-> **첫 실행 주의** · v1.3.52는 임시 서명한 앱으로, Developer ID 서명과 Apple 공증을 받지 않았습니다. macOS가 첫 실행을 차단할 수 있습니다. [Apple의 앱 열기 안내](https://support.apple.com/ko-kr/102445)를 참고하세요.
->
-> 다운로드한 ZIP의 무결성은 터미널에서 `shasum -a 256 ~/Downloads/WindowShade.zip`을 실행해 [해당 릴리스](https://github.com/Harry1757/windowshade/releases/latest)의 SHA-256 값과 비교할 수 있습니다. 값이 다르면 실행하지 마세요.
+macOS가 처음 열 때 인터넷에서 다운로드한 앱인지 확인할 수 있습니다. [Apple의 앱 열기 안내](https://support.apple.com/ko-kr/102445)를 참고하세요. 이전 임시 서명 버전을 쓰고 있다면 위 링크에서 공증된 앱을 새로 받아 교체하세요.
+
+<details>
+<summary>다운로드한 ZIP과 공증 티켓 확인하기</summary>
+
+기본 다운로드 폴더에 저장한 경우 터미널에서 다음 명령으로 ZIP의 SHA-256을 확인할 수 있습니다. [v1.3.53 릴리스](https://github.com/Harry1757/windowshade/releases/tag/v1.3.53)의 값과 다르면 실행하지 마세요.
+
+```sh
+shasum -a 256 ~/Downloads/WindowShade.zip
+```
+
+압축을 풀어 응용 프로그램 폴더에 옮긴 뒤 아래 명령으로 서명과 macOS 실행 정책을 확인할 수 있습니다. 이 배포판의 검사 결과는 `accepted`와 `source=Notarized Developer ID`입니다.
+
+```sh
+codesign --verify --deep --strict '/Applications/창 가리개.app'
+spctl --assess --type execute --verbose=4 '/Applications/창 가리개.app'
+```
+
+Xcode가 설치되어 있다면 `xcrun stapler validate '/Applications/창 가리개.app'`으로 공증 티켓도 확인할 수 있습니다.
+
+</details>
 
 > **v1.3.15 이하에서 업데이트할 때** 얼굴 비교 모델이 SFace로 바뀌었습니다. 카메라 기능을 쓰려면 `◐ → 카메라 트래킹 → 나로 지정…`에서 본인 얼굴을 한 번 다시 등록하세요.
 
@@ -195,6 +214,8 @@ PiP **창 전체**에 각진 가리개를 쓰면 Chrome 창 밖으로 나온 검
 카메라 판단은 완벽하지 않습니다. 다른 사람을 놓치거나 본인으로 잘못 볼 수 있고, 카메라 화면 밖의 사람은 감지하지 못합니다. 바로 옆에 붙어 앉은 사람의 팔까지 안 보이면 그 사람 손이 손 신호로 잡힐 수 있습니다.
 
 ## 소스에서 빌드
+
+`./build.sh`는 로컬 테스트용으로 임시 서명한 앱과 ZIP을 만듭니다. GitHub 릴리스의 v1.3.53 ZIP은 별도로 Developer ID 서명과 강화된 런타임(Hardened Runtime)을 적용하고 Apple 공증을 거친 뒤 다시 압축했습니다.
 
 Apple Silicon Mac에서 Xcode와 [uv](https://docs.astral.sh/uv/)가 필요합니다. `xcrun --find coremlcompiler`로 모델 컴파일 도구가 준비됐는지 확인하세요. 첫 빌드에서 [OpenCV Zoo의 SFace](https://github.com/opencv/opencv_zoo/tree/ba91a3b91d00d76e86540d4013f944bd6b514e39/models/face_recognition_sface)를 내려받아 Core ML로 변환합니다. 앱을 실행할 때는 모델이 앱에 포함되어 있어 로컬에서 처리합니다.
 
